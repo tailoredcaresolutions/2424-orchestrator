@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CCRS Front-End Documentation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    header h1 { font-size: 2.5em; margin-bottom: 10px; }
+    header p { font-size: 1.1em; opacity: 0.9; }
+    .banner {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px 20px;
+      margin: 20px;
+      border-radius: 4px;
+      font-size: 0.95em;
+      color: #856404;
+    }
+    .content { padding: 30px; }
+    section { margin-bottom: 40px; }
+    h2 {
+      color: #667eea;
+      border-bottom: 3px solid #667eea;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+    }
+    h3 {
+      color: #764ba2;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 1.3em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 0.95em;
+    }
+    table th, table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #667eea;
+    }
+    code {
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: "Courier New", monospace;
+      font-size: 0.9em;
+      color: #d63384;
+    }
+    pre {
+      background: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 15px 0;
+      font-size: 0.9em;
+    }
+    .ws-inspector {
+      background: #f8f9fa;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .ws-inspector h3 {
+      margin-top: 0;
+      color: #667eea;
+    }
+    .ws-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .ws-controls input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.95em;
+    }
+    .ws-controls button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95em;
+      transition: all 0.2s;
+    }
+    .btn-connect {
+      background: #28a745;
+      color: white;
+    }
+    .btn-connect:hover { background: #218838; }
+    .btn-disconnect {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-disconnect:hover { background: #c82333; }
+    .btn-clear {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-clear:hover { background: #5a6268; }
+    .ws-status {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .status-disconnected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status-connected {
+      background: #d4edda;
+      color: #155724;
+    }
+    .event-count {
+      background: #e7f3ff;
+      color: #004085;
+    }
+    .ws-log {
+      background: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      border-radius: 6px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: "Courier New", monospace;
+      font-size: 0.85em;
+    }
+    .ws-log .event {
+      margin-bottom: 10px;
+      padding: 8px;
+      border-left: 3px solid #667eea;
+      background: rgba(102, 126, 234, 0.1);
+    }
+    .ws-log .event-type {
+      color: #61afef;
+      font-weight: 600;
+    }
+    .viseme-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .viseme-card {
+      background: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 6px;
+      padding: 15px;
+      text-align: center;
+    }
+    .viseme-card .label {
+      font-weight: 600;
+      color: #667eea;
+      font-size: 1.2em;
+      margin-bottom: 5px;
+    }
+    .viseme-card .phonemes {
+      font-size: 0.9em;
+      color: #6c757d;
+    }
+    .timing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .timing-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .timing-card .value {
+      font-size: 2em;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+    .timing-card .label {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CCRS Front-End Documentation</h1>
+      <p>Conversational Care Reporting System — Client Architecture</p>
+    </header>
+
+    <div class="banner">
+      <strong>⚠️ Important:</strong> Audio playback requires a user gesture (tap/click). Do NOT send PHI through the WS Inspector. This tool is for read-only event inspection only.
+    </div>
+
+    <div class="content">
+      <section id="deployment">
+        <h2>📦 Where It Lives</h2>
+        <p>The front-end is deployed on Vercel and maintained from a separate IDE. <strong>Do not modify or redeploy from this environment.</strong></p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Environment</th>
+              <th>URL</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Primary</td>
+              <td><a href="https://2424-seven.vercel.app/" target="_blank">https://2424-seven.vercel.app/</a></td>
+              <td>🟢 Production</td>
+            </tr>
+            <tr>
+              <td>Alternate</td>
+              <td><a href="https://2424-79yujcjk9-tcsolutions.vercel.app/" target="_blank">https://2424-79yujcjk9-tcsolutions.vercel.app/</a></td>
+              <td>🟢 Production</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="architecture">
+        <h2>🔌 Connection Architecture</h2>
+
+        <h3>Cloudflare Tunnels (Read-Only)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Tunnel Host</th>
+              <th>Route</th>
+              <th>Backend Service</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>voice.tailoredcaresolutions.com</code></td>
+              <td><code>/chat</code>, <code>/ws/speak</code></td>
+              <td>127.0.0.1:8787 (Orchestrator)</td>
+            </tr>
+            <tr>
+              <td><code>ai.tailoredcaresolutions.com</code></td>
+              <td><code>/api/generate</code></td>
+              <td>127.0.0.1:18888 (Gateway)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>WebSocket Configuration</h3>
+        <pre>NEXT_PUBLIC_SPEECH_WS_URL=wss://voice.tailoredcaresolutions.com/ws/speak
+NEXT_PUBLIC_SPEECH_WS_TOKEN=&lt;optional-token&gt;</pre>
+      </section>
+
+      <section id="protocol">
+        <h2>📡 NDJSON Event Protocol</h2>
+        <p>Events are sent as newline-delimited JSON over the WebSocket:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Event Type</th>
+              <th>Payload Example</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>start</code></td>
+              <td><code>{type:"start", id:"...", lang:"en", config:{...}}</code></td>
+              <td>Session begins</td>
+            </tr>
+            <tr>
+              <td><code>viseme</code></td>
+              <td><code>{type:"viseme", t:120, v:"MBP", hold:80}</code></td>
+              <td>Mouth shape timing (ms)</td>
+            </tr>
+            <tr>
+              <td><code>audio</code></td>
+              <td><code>{type:"audio", mime:"audio/wav", chunk:"..."}</code></td>
+              <td>Base64 audio chunk</td>
+            </tr>
+            <tr>
+              <td><code>emotion</code></td>
+              <td><code>{type:"emotion", state:"happy"}</code></td>
+              <td>Emotional state</td>
+            </tr>
+            <tr>
+              <td><code>done</code></td>
+              <td><code>{type:"done", id:"...", duration:5.2}</code></td>
+              <td>Session ends</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="visemes">
+        <h2>👄 SVG Avatar Viseme Mapping</h2>
+        <p>The avatar SVG contains mouth shape elements with these CSS class IDs:</p>
+
+        <div class="viseme-legend">
+          <div class="viseme-card">
+            <div class="label">MBP</div>
+            <div class="phonemes">M, B, P</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">AI</div>
+            <div class="phonemes">AH, AY, EY</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">E</div>
+            <div class="phonemes">EH, AE</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">O</div>
+            <div class="phonemes">OH, AO, OW</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">U</div>
+            <div class="phonemes">UW, UH</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">FV</div>
+            <div class="phonemes">F, V</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">L</div>
+            <div class="phonemes">L</div>
+          </div>
+          <div class="viseme-card">
+            <div class="label">rest</div>
+            <div class="phonemes">Silence</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="timing">
+        <h2>⏱️ Client-Side Timing Rules</h2>
+
+        <div class="timing-grid">
+          <div class="timing-card">
+            <div class="label">Jitter Buffer</div>
+            <div class="value">≈60ms</div>
+            <div class="label">Network variance</div>
+          </div>
+          <div class="timing-card">
+            <div class="label">Skew Clamp</div>
+            <div class="value">±80ms</div>
+            <div class="label">Max A/V offset</div>
+          </div>
+          <div class="timing-card">
+            <div class="label">Skew Target</div>
+            <div class="value">≤40ms</div>
+            <div class="label">Ideal sync</div>
+          </div>
+          <div class="timing-card">
+            <div class="label">Crossfade</div>
+            <div class="value">40ms</div>
+            <div class="label">Viseme transition</div>
+          </div>
+        </div>
+
+        <h3>Idle Life Animations</h3>
+        <ul>
+          <li><strong>Blink:</strong> Every 2–4 seconds</li>
+          <li><strong>Saccades (eye darts):</strong> Every 1.2–2.2 seconds</li>
+          <li><strong>Micro-nods:</strong> Subtle head movement</li>
+        </ul>
+      </section>
+
+      <section id="inspector">
+        <h2>🔍 WebSocket Inspector</h2>
+
+        <div class="ws-inspector">
+          <h3>Read-Only Event Observer</h3>
+
+          <div class="ws-controls">
+            <input type="text" id="wsUrl" placeholder="WebSocket URL" value="wss://voice.tailoredcaresolutions.com/ws/speak">
+            <input type="text" id="wsToken" placeholder="Token (optional)">
+            <button class="btn-connect" onclick="wsConnect()">Connect</button>
+            <button class="btn-disconnect" onclick="wsDisconnect()">Disconnect</button>
+            <button class="btn-clear" onclick="wsClear()">Clear Log</button>
+          </div>
+
+          <div class="ws-status">
+            <span class="status-badge status-disconnected" id="statusBadge">Disconnected</span>
+            <span class="status-badge event-count" id="countStart">start: 0</span>
+            <span class="status-badge event-count" id="countViseme">viseme: 0</span>
+            <span class="status-badge event-count" id="countAudio">audio: 0</span>
+            <span class="status-badge event-count" id="countDone">done: 0</span>
+          </div>
+
+          <div class="ws-log" id="wsLog">
+            <div style="color: #61afef;">Waiting for connection...</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>🛠️ Troubleshooting</h2>
+
+        <h3>WebSocket Connection Fails (101 Error)</h3>
+        <ul>
+          <li>Verify URL starts with <code>wss://</code> (not <code>https://</code>)</li>
+          <li>Check token query parameter if authentication enabled</li>
+          <li>Confirm Cloudflare tunnel is running</li>
+          <li>Test direct: <code>ws://127.0.0.1:8787/ws/speak</code> (local only)</li>
+        </ul>
+
+        <h3>No Audio Playback</h3>
+        <ul>
+          <li>Ensure user clicked/tapped before audio starts</li>
+          <li>Check browser console for autoplay policy errors</li>
+          <li>Verify audio chunks arriving: <code>type:"audio"</code> events</li>
+          <li>Test with headphones (some devices block speaker output)</li>
+        </ul>
+
+        <h3>Viseme Sync Drift</h3>
+        <ul>
+          <li>Increase jitter buffer (network latency)</li>
+          <li>Reduce skew target (tighter sync)</li>
+          <li>Check client clock drift (NTP sync)</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let eventCounts = { start: 0, viseme: 0, audio: 0, done: 0 };
+    let eventLog = [];
+    const MAX_EVENTS = 10;
+
+    function wsConnect() {
+      const url = document.getElementById('wsUrl').value;
+      const token = document.getElementById('wsToken').value;
+      const finalUrl = token ? `${url}?token=${token}` : url;
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        appendLog('Already connected', 'error');
+        return;
+      }
+
+      try {
+        ws = new WebSocket(finalUrl);
+
+        ws.onopen = () => {
+          document.getElementById('statusBadge').textContent = 'Connected';
+          document.getElementById('statusBadge').className = 'status-badge status-connected';
+          appendLog('WebSocket connected', 'info');
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            const type = data.type || 'unknown';
+
+            // Update counts
+            if (eventCounts.hasOwnProperty(type)) {
+              eventCounts[type]++;
+              document.getElementById(`count${type.charAt(0).toUpperCase() + type.slice(1)}`).textContent = `${type}: ${eventCounts[type]}`;
+            }
+
+            // Add to log
+            eventLog.unshift({
+              time: new Date().toLocaleTimeString(),
+              type: type,
+              data: data
+            });
+            if (eventLog.length > MAX_EVENTS) eventLog.pop();
+
+            renderLog();
+          } catch (e) {
+            appendLog('Failed to parse event: ' + e.message, 'error');
+          }
+        };
+
+        ws.onerror = (error) => {
+          appendLog('WebSocket error', 'error');
+        };
+
+        ws.onclose = () => {
+          document.getElementById('statusBadge').textContent = 'Disconnected';
+          document.getElementById('statusBadge').className = 'status-badge status-disconnected';
+          appendLog('WebSocket disconnected', 'info');
+        };
+      } catch (e) {
+        appendLog('Connection failed: ' + e.message, 'error');
+      }
+    }
+
+    function wsDisconnect() {
+      if (ws) {
+        ws.close();
+        ws = null;
+      }
+    }
+
+    function wsClear() {
+      eventLog = [];
+      eventCounts = { start: 0, viseme: 0, audio: 0, done: 0 };
+      document.getElementById('countStart').textContent = 'start: 0';
+      document.getElementById('countViseme').textContent = 'viseme: 0';
+      document.getElementById('countAudio').textContent = 'audio: 0';
+      document.getElementById('countDone').textContent = 'done: 0';
+      renderLog();
+    }
+
+    function renderLog() {
+      const logDiv = document.getElementById('wsLog');
+      if (eventLog.length === 0) {
+        logDiv.innerHTML = '<div style="color: #61afef;">No events yet...</div>';
+        return;
+      }
+
+      logDiv.innerHTML = eventLog.map(event => {
+        const dataStr = JSON.stringify(event.data, null, 2)
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return `
+          <div class="event">
+            <div><span class="event-type">[${event.time}] ${event.type}</span></div>
+            <pre style="margin: 5px 0 0 0; font-size: 0.85em; white-space: pre-wrap;">${dataStr}</pre>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function appendLog(message, type) {
+      const logDiv = document.getElementById('wsLog');
+      const color = type === 'error' ? '#e06c75' : '#61afef';
+      const time = new Date().toLocaleTimeString();
+      logDiv.innerHTML = `<div style="color: ${color};">[${time}] ${message}</div>` + logDiv.innerHTML;
+    }
+  </script>
+</body>
+</html>

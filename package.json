@@ -1,0 +1,23 @@
+{
+  "name": "speech-orchestrator-js",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "node server.js",
+    "verify:prod": "node verify-production.mjs",
+    "perf:test": "node tools/test-performance.js",
+    "perf:bench": "node tools/performance-benchmark.js",
+    "load:test": "bash tools/load-test.sh --users 50 --duration 60",
+    "smoke:e2e": "node verify-production.mjs --smoke"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "handlebars": "^4.7.8",
+    "jsonwebtoken": "^9.0.2",
+    "node-fetch": "^3.3.2",
+    "uuid": "^9.0.1",
+    "ws": "^8.18.0"
+  }
+}

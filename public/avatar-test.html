@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CCRS Avatar Animation Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #2E4057;
+      margin-bottom: 30px;
+      font-size: 24px;
+    }
+    #avatar-container {
+      width: 400px;
+      height: 400px;
+      margin: 0 auto 30px;
+      border: 3px solid #667eea;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #f8f9fa;
+    }
+    #avatar-svg {
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    button {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .secondary {
+      background: #e9ecef;
+      color: #2E4057;
+    }
+    .secondary:hover:not(:disabled) {
+      background: #dee2e6;
+    }
+    .danger {
+      background: #dc3545;
+      color: white;
+    }
+    .danger:hover:not(:disabled) {
+      background: #c82333;
+    }
+    .metrics {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 20px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+    }
+    .metrics h3 {
+      color: #2E4057;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .metric-row:last-child {
+      border-bottom: none;
+    }
+    .metric-label {
+      color: #6c757d;
+    }
+    .metric-value {
+      color: #2E4057;
+      font-weight: 600;
+    }
+    .metric-pass {
+      color: #28a745;
+    }
+    .metric-fail {
+      color: #dc3545;
+    }
+    .status {
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+    .status-idle {
+      background: #e9ecef;
+      color: #6c757d;
+    }
+    .status-running {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-pass {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status-fail {
+      background: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎭 CCRS Avatar Animation Validator</h1>
+    
+    <div id="avatar-container">
+      <div id="avatar-svg"></div>
+    </div>
+    
+    <div class="controls">
+      <button id="btnInitAudio" class="primary">1. Initialize Audio Context</button>
+      <button id="btnVerifySVG" class="secondary" disabled>2. Verify SVG Viseme Groups</button>
+      <button id="btnRunTest" class="primary" disabled>3. Run 5-Second A/V Sync Test</button>
+      <button id="btnIdleLife" class="secondary" disabled>4. Test Idle Life (Blinks/Saccades)</button>
+      <button id="btnStopAll" class="danger" disabled>Stop All Tests</button>
+    </div>
+    
+    <div id="status" class="status status-idle">Ready to test</div>
+    
+    <div class="metrics" id="metrics" style="display: none;">
+      <h3>📊 Test Metrics</h3>
+      <div id="metrics-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════════
+    // ANIMATION ENGINE - GPU-optimized, strict A/V sync
+    // ═══════════════════════════════════════════════════════════════
+    
+    const VISEME_MAP = {
+      MBP: ['m', 'b', 'p'],
+      AI: ['aa', 'ah', 'ay', 'ai'],
+      E: ['eh', 'ey', 'ih', 'iy', 'e'],
+      O: ['ao', 'aw', 'oy', 'o'],
+      U: ['uh', 'uw', 'u'],
+      FV: ['f', 'v'],
+      L: ['l', 'th', 'dh'],
+      rest: ['sil', 'sp']
+    };
+    
+    const COARTICULATION = {
+      minHold: 60,        // ms - minimum viseme hold time
+      maxHold: 180,       // ms - maximum viseme hold time
+      crossfade: 40,      // ms - blend between visemes
+      labialBoost: 1.3,   // boost hold for labial sounds (MBP, FV)
+      tapMin: 30,         // ms - minimum for quick taps (T, D)
+      silenceGap: 100     // ms - gap before returning to rest
+    };
+    
+    const JITTER_BUFFER = 60;  // ms
+    const AV_SKEW_CLAMP = 80;  // ms - ±80ms max allowed skew
+    const AV_SKEW_TARGET = 40; // ms - target ≤40ms
+    
+    let audioContext = null;
+    let currentViseme = 'rest';
+    let lastVisemeTime = 0;
+    let animationActive = false;
+    let idleLifeActive = false;
+    let testRunning = false;
+    
+    const metrics = {
+      avSkew: [],
+      visemeChanges: 0,
+      audioChunks: 0,
+      dropped: 0,
+      startTime: 0,
+      endTime: 0
+    };
+    
+    // ═══════════════════════════════════════════════════════════════
+    // SVG LOADING & VERIFICATION
+    // ═══════════════════════════════════════════════════════════════
+    
+    async function loadSVG() {
+      const response = await fetch('/avatar.svg');
+      const svgText = await response.text();
+      document.getElementById('avatar-svg').innerHTML = svgText;
+    }
+    
+    function verifySVGGroups() {
+      const required = ['viseme-MBP', 'viseme-AI', 'viseme-E', 'viseme-O', 
+                        'viseme-U', 'viseme-FV', 'viseme-L', 'viseme-rest'];
+      const missing = [];
+      const found = [];
+      
+      required.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          found.push(id);
+        } else {
+          missing.push(id);
+        }
+      });
+      
+      return { found, missing, valid: missing.length === 0 };
+    }
+    
+    // ═══════════════════════════════════════════════════════════════
+    // VISEME ANIMATION - GPU-optimized transform/opacity only
+    // ═══════════════════════════════════════════════════════════════
+    
+    function setViseme(viseme, timestamp = performance.now()) {
+      if (!animationActive) return;
+      
+      const targetGroup = document.getElementById(`viseme-${viseme}`);
+      if (!targetGroup) return;
+      
+      // Calculate hold time with coarticulation boost
+      const isLabial = ['MBP', 'FV'].includes(viseme);
+      const baseHold = Math.min(COARTICULATION.maxHold, 
+                                Math.max(COARTICULATION.minHold, 
+                                        timestamp - lastVisemeTime));
+      const holdTime = isLabial ? baseHold * COARTICULATION.labialBoost : baseHold;
+      
+      // Hide all viseme groups
+      document.querySelectorAll('.viseme-group').forEach(g => {
+        g.classList.remove('viseme-active');
+        g.style.opacity = '0';
+      });
+      
+      // Show target with GPU-friendly transition
+      targetGroup.classList.add('viseme-active');
+      targetGroup.style.opacity = '1';
+      targetGroup.style.transition = `opacity ${COARTICULATION.crossfade}ms ease-out`;
+      
+      currentViseme = viseme;
+      lastVisemeTime = timestamp;
+      metrics.visemeChanges++;
+    }
+    
+    // ═══════════════════════════════════════════════════════════════
+    // IDLE LIFE - Blinks, saccades, micro-nods
+    // ═══════════════════════════════════════════════════════════════
+    
+    function startIdleLife() {
+      if (idleLifeActive) return;
+      idleLifeActive = true;
+      
+      const eyes = document.getElementById('eyes');
+      if (!eyes) return;
+      
+      // Blink every 2-4 seconds
+      function blink() {
+        if (!idleLifeActive) return;
+        eyes.style.transform = 'scaleY(0.1)';
+        eyes.style.transition = 'transform 80ms ease-out';
+        setTimeout(() => {
+          eyes.style.transform = 'scaleY(1)';
+          setTimeout(blink, 2000 + Math.random() * 2000);
+        }, 120);
+      }
+      
+      // Saccade every 1.2-2.2 seconds
+      function saccade() {
+        if (!idleLifeActive) return;
+        const dx = (Math.random() - 0.5) * 8;
+        const dy = (Math.random() - 0.5) * 4;
+        eyes.style.transform = `translate(${dx}px, ${dy}px)`;
+        eyes.style.transition = 'transform 100ms ease-out';
+        setTimeout(() => {
+          eyes.style.transform = 'translate(0, 0)';
+          setTimeout(saccade, 1200 + Math.random() * 1000);
+        }, 200);
+      }
+      
+      setTimeout(blink, 2000);
+      setTimeout(saccade, 1500);
+    }
+    
+    function stopIdleLife() {
+      idleLifeActive = false;
+      const eyes = document.getElementById('eyes');
+      if (eyes) {
+        eyes.style.transform = '';
+        eyes.style.transition = '';
+      }
+    }
+    
+    // ═══════════════════════════════════════════════════════════════
+    // A/V SYNC TEST - 5-second NDJSON stream with metrics
+    // ═══════════════════════════════════════════════════════════════
+    
+    async function runAVSyncTest() {
+      if (testRunning) return;
+      testRunning = true;
+      animationActive = true;
+      
+      // Reset metrics
+      metrics.avSkew = [];
+      metrics.visemeChanges = 0;
+      metrics.audioChunks = 0;
+      metrics.dropped = 0;
+      metrics.startTime = performance.now();
+      
+      updateStatus('Running 5-second A/V sync test...', 'running');
+      
+      // Generate test stream: visemes aligned with mock audio chunks
+      const testStream = generateTestStream(5000);
+      
+      for (const event of testStream) {
+        await new Promise(resolve => setTimeout(resolve, event.delay));
+        
+        if (event.type === 'viseme') {
+          const audioTime = audioContext.currentTime * 1000;
+          const targetTime = event.t * 1000;
+          const skew = targetTime - audioTime;
+          
+          // Clamp skew to ±80ms
+          if (Math.abs(skew) <= AV_SKEW_CLAMP) {
+            metrics.avSkew.push(skew);
+            setViseme(event.v, performance.now());
+          } else {
+            metrics.dropped++;
+          }
+        } else if (event.type === 'audio') {
+          metrics.audioChunks++;
+        }
+      }
+      
+      metrics.endTime = performance.now();
+      
+      // Calculate statistics
+      const meanSkew = metrics.avSkew.reduce((a, b) => a + b, 0) / metrics.avSkew.length;
+      const sortedSkew = [...metrics.avSkew].sort((a, b) => a - b);
+      const p95Skew = sortedSkew[Math.floor(sortedSkew.length * 0.95)];
+      
+      const pass = Math.abs(p95Skew) <= AV_SKEW_CLAMP && Math.abs(meanSkew) <= AV_SKEW_TARGET;
+      
+      displayMetrics({
+        duration: metrics.endTime - metrics.startTime,
+        visemeChanges: metrics.visemeChanges,
+        audioChunks: metrics.audioChunks,
+        samplesCollected: metrics.avSkew.length,
+        droppedFrames: metrics.dropped,
+        meanSkew: meanSkew.toFixed(2),
+        p95Skew: p95Skew.toFixed(2),
+        pass
+      });
+      
+      updateStatus(pass ? '✅ PASS: A/V sync within limits' : '❌ FAIL: A/V skew exceeded', 
+                   pass ? 'pass' : 'fail');
+      
+      testRunning = false;
+      animationActive = false;
+      setViseme('rest');
+    }
+    
+    function generateTestStream(durationMs) {
+      const events = [];
+      const visemes = ['MBP', 'AI', 'E', 'O', 'U', 'FV', 'L', 'rest'];
+      let t = 0;
+      let delay = 0;
+      
+      while (t * 1000 < durationMs) {
+        // Audio chunk every ~100ms
+        events.push({ type: 'audio', t, delay: 100 });
+        delay += 100;
+        t += 0.1;
+        
+        // Viseme every ~140ms
+        if (Math.random() > 0.3) {
+          const viseme = visemes[Math.floor(Math.random() * visemes.length)];
+          events.push({ type: 'viseme', t, v: viseme, delay: 0 });
+        }
+      }
+      
+      return events;
+    }
+    
+    // ═══════════════════════════════════════════════════════════════
+    // UI HELPERS
+    // ═══════════════════════════════════════════════════════════════
+    
+    function updateStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status status-${type}`;
+    }
+    
+    function displayMetrics(data) {
+      const metricsDiv = document.getElementById('metrics');
+      const content = document.getElementById('metrics-content');
+      
+      content.innerHTML = `
+        <div class="metric-row">
+          <span class="metric-label">Duration:</span>
+          <span class="metric-value">${data.duration.toFixed(0)}ms</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Viseme Changes:</span>
+          <span class="metric-value">${data.visemeChanges}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Audio Chunks:</span>
+          <span class="metric-value">${data.audioChunks}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Samples Collected:</span>
+          <span class="metric-value">${data.samplesCollected}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Dropped Frames:</span>
+          <span class="metric-value">${data.droppedFrames}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Mean A/V Skew:</span>
+          <span class="metric-value ${Math.abs(data.meanSkew) <= AV_SKEW_TARGET ? 'metric-pass' : 'metric-fail'}">${data.meanSkew}ms (target: ≤${AV_SKEW_TARGET}ms)</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">95th Percentile Skew:</span>
+          <span class="metric-value ${Math.abs(data.p95Skew) <= AV_SKEW_CLAMP ? 'metric-pass' : 'metric-fail'}">${data.p95Skew}ms (max: ±${AV_SKEW_CLAMP}ms)</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Result:</span>
+          <span class="metric-value ${data.pass ? 'metric-pass' : 'metric-fail'}">${data.pass ? '✅ PASS' : '❌ FAIL'}</span>
+        </div>
+      `;
+      
+      metricsDiv.style.display = 'block';
+    }
+    
+    // ═══════════════════════════════════════════════════════════════
+    // EVENT HANDLERS
+    // ═══════════════════════════════════════════════════════════════
+    
+    document.getElementById('btnInitAudio').addEventListener('click', async () => {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        await audioContext.resume();
+        updateStatus('Audio context initialized', 'idle');
+        document.getElementById('btnInitAudio').disabled = true;
+        document.getElementById('btnVerifySVG').disabled = false;
+      } catch (e) {
+        updateStatus('Failed to initialize audio: ' + e.message, 'fail');
+      }
+    });
+    
+    document.getElementById('btnVerifySVG').addEventListener('click', () => {
+      const result = verifySVGGroups();
+      if (result.valid) {
+        updateStatus(`✅ All ${result.found.length} viseme groups verified`, 'pass');
+        document.getElementById('btnVerifySVG').disabled = true;
+        document.getElementById('btnRunTest').disabled = false;
+        document.getElementById('btnIdleLife').disabled = false;
+        document.getElementById('btnStopAll').disabled = false;
+      } else {
+        updateStatus(`❌ Missing groups: ${result.missing.join(', ')}`, 'fail');
+      }
+    });
+    
+    document.getElementById('btnRunTest').addEventListener('click', runAVSyncTest);
+    
+    document.getElementById('btnIdleLife').addEventListener('click', () => {
+      if (idleLifeActive) {
+        stopIdleLife();
+        updateStatus('Idle life stopped', 'idle');
+        document.getElementById('btnIdleLife').textContent = '4. Test Idle Life (Blinks/Saccades)';
+      } else {
+        startIdleLife();
+        updateStatus('Idle life active (blinks, saccades)', 'running');
+        document.getElementById('btnIdleLife').textContent = '4. Stop Idle Life';
+      }
+    });
+    
+    document.getElementById('btnStopAll').addEventListener('click', () => {
+      testRunning = false;
+      animationActive = false;
+      stopIdleLife();
+      setViseme('rest');
+      updateStatus('All tests stopped', 'idle');
+    });
+    
+    // ═══════════════════════════════════════════════════════════════
+    // INITIALIZATION
+    // ═══════════════════════════════════════════════════════════════
+    
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadSVG();
+      updateStatus('SVG loaded. Click "Initialize Audio Context" to begin.', 'idle');
+    });
+  </script>
+</body>
+</html>

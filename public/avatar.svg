@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <style>
+      .face { fill: #FFE4C4; }
+      .eye { fill: #2E4057; }
+      .mouth { fill: #FF6B6B; stroke: #333; stroke-width: 1.5; }
+      .viseme-group { opacity: 0; transform-origin: center; transition: opacity 40ms ease-out; }
+      .viseme-active { opacity: 1; }
+    </style>
+  </defs>
+  
+  <!-- Head -->
+  <ellipse class="face" cx="200" cy="200" rx="120" ry="140"/>
+  
+  <!-- Eyes -->
+  <g id="eyes">
+    <ellipse class="eye" cx="160" cy="170" rx="12" ry="18"/>
+    <ellipse class="eye" cx="240" cy="170" rx="12" ry="18"/>
+  </g>
+  
+  <!-- Mouth Visemes - All 8 required groups -->
+  
+  <!-- MBP: Lips closed (M, B, P sounds) -->
+  <g id="viseme-MBP" class="viseme-group">
+    <ellipse class="mouth" cx="200" cy="250" rx="25" ry="6"/>
+  </g>
+  
+  <!-- AI: Wide open (AH, AI sounds) -->
+  <g id="viseme-AI" class="viseme-group">
+    <ellipse class="mouth" cx="200" cy="250" rx="30" ry="25"/>
+  </g>
+  
+  <!-- E: Smile shape (EE, EH sounds) -->
+  <g id="viseme-E" class="viseme-group">
+    <ellipse class="mouth" cx="200" cy="250" rx="35" ry="12"/>
+  </g>
+  
+  <!-- O: Round open (OH, AW sounds) -->
+  <g id="viseme-O" class="viseme-group">
+    <circle class="mouth" cx="200" cy="250" r="20"/>
+  </g>
+  
+  <!-- U: Small round (OO, UH sounds) -->
+  <g id="viseme-U" class="viseme-group">
+    <circle class="mouth" cx="200" cy="250" r="12"/>
+  </g>
+  
+  <!-- FV: Lower lip bite (F, V sounds) -->
+  <g id="viseme-FV" class="viseme-group">
+    <ellipse class="mouth" cx="200" cy="245" rx="28" ry="10"/>
+    <rect class="mouth" x="185" y="240" width="30" height="3"/>
+  </g>
+  
+  <!-- L: Tongue up (L, TH sounds) -->
+  <g id="viseme-L" class="viseme-group">
+    <ellipse class="mouth" cx="200" cy="250" rx="25" ry="15"/>
+    <ellipse fill="#FF9999" cx="200" cy="248" rx="8" ry="4"/>
+  </g>
+  
+  <!-- rest: Neutral closed -->
+  <g id="viseme-rest" class="viseme-group viseme-active">
+    <ellipse class="mouth" cx="200" cy="250" rx="30" ry="8"/>
+  </g>
+</svg>

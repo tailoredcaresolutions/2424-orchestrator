@@ -1,0 +1,248 @@
+import 'dotenv/config';
+import express from 'express';
+import fetch from 'node-fetch';
+import { WebSocketServer } from 'ws';
+import { v4 as uuidv4 } from 'uuid';
+import http from 'node:http';
+
+const app = express();
+app.use(express.json({ limit: '1mb' }));
+
+const PORT = Number(process.env.PORT || 8787);
+const HOST = '127.0.0.1';
+const OLLAMA_HOST  = process.env.OLLAMA_HOST  || 'http://127.0.0.1:11434';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'llama3.1:8b-instruct-q4_K_M';
+const LANG         = (process.env.LANG || 'en').toLowerCase();
+const ORCH_TOKEN   = (process.env.ORCH_TOKEN || '').trim();
+const ORCH_WS_TOKEN= (process.env.ORCH_WS_TOKEN || '').trim();
+
+// HTTP auth for /chat
+app.use((req,res,next)=>{
+  if (!ORCH_TOKEN) return next();
+  const hdr = (req.headers['authorization']||'').toString();
+  if (!hdr.startsWith(`Bearer ${ORCH_TOKEN}`)) return res.status(401).json({error:'unauthorized'});
+  next();
+});
+
+// health
+app.get('/health', (_req,res)=> res.status(200).json({
+  ok:true, lang: LANG, model: OLLAMA_MODEL,
+  wsAuth: Boolean(ORCH_WS_TOKEN), httpAuth: Boolean(ORCH_TOKEN)
+}));
+
+app.post('/chat', async (req, res) => {
+  try {
+    const text = (req.body?.text || '').toString().slice(0, 6000);
+    const prompt = `Keep replies concise for voice.\nUser: ${text}\nAssistant:`;
+    const r = await fetch(`${OLLAMA_HOST}/api/generate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: OLLAMA_MODEL, prompt })
+    });
+    const out = await r.json().catch(() => ({}));
+    res.json({ text: out?.response || 'Hello there.' });
+  } catch (e) {
+    res.status(500).json({ error: 'chat_failed', detail: (e && e.message) || 'unknown' });
+  }
+});
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ noServer: true });
+
+// rate limit
+const rate = { windowMs: 10_000, max: 5 };
+const buckets = new Map();
+const rateAllowed = (ip)=> {
+  const now = Date.now();
+  const arr = (buckets.get(ip) || []).filter(t => now - t <= rate.windowMs);
+  if (arr.length >= rate.max) return false;
+  arr.push(now); buckets.set(ip, arr); return true;
+};
+
+server.on('upgrade', (req, socket, head) => {
+  try {
+    const url = new URL(`http://x${req.url}`);
+    const token = (url.searchParams.get('token') || '').trim();
+    if ((process.env.ORCH_WS_TOKEN||'').trim() && token !== (process.env.ORCH_WS_TOKEN||'').trim()) {
+      socket.destroy(); return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+  } catch { socket.destroy(); }
+});
+
+wss.on('connection', (ws, req) => {
+  const ip = (req.socket.remoteAddress || 'unknown').replace('::ffff:', '');
+  ws.on('message', async (buf) => {
+    let msg; try { msg = JSON.parse(buf.toString()); } catch { return; }
+    if (msg?.type === 'speak') {
+      if (!rateAllowed(ip)) { ws.send(JSON.stringify({ type:'error', code:'rate_limited', message:'Too many requests' })); return; }
+      const id = uuidv4();
+      ws.send(JSON.stringify({ type:'start', id, lang: LANG }));
+      const seq = ['MBP','AI','E','O','U','FV','L','rest'];
+      let t = 0;
+      for (let i = 0; i < Math.max(6, String(msg.text||'').length/4); i++) {
+        ws.send(JSON.stringify({ type:'viseme', t, v: seq[i % seq.length] }));
+        await new Promise(r => setTimeout(r, 80));
+        t += 0.14;
+      }
+      ws.send(JSON.stringify({ type:'done', id }));
+    }
+  });
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`Orchestrator (JS) on http://${HOST}:${PORT} -> ${OLLAMA_HOST} LANG=${LANG} MODEL=${OLLAMA_MODEL}`);
+});
+
+// ===== XTTS_NDJSON_ADAPTER BEGIN (idempotent) =====
+// Requires Node 18+ (global fetch + Web Streams)
+async function streamXTTS(text, lang, onEvent){
+  const r = await fetch("http://127.0.0.1:8020/speak", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ text, lang, speaker:"female" })
+  });
+  if (!r.ok || !r.body) throw new Error("XTTS bad response");
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for(;;){
+    const {value, done} = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, {stream:true});
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0){
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl+1);
+      if (!line) continue;
+      try {
+        const o = JSON.parse(line);
+        if (o.kind === "viseme") onEvent({type:"viseme", t:o.t, v:o.v});
+        else if (o.kind === "audio") onEvent({type:"audio", mime:o.mime||"audio/wav", chunk:o.chunk});
+        else if (o.kind === "end") { onEvent({type:"done"}); return; }
+      } catch {}
+    }
+  }
+}
+
+// Hook into existing WebSocket server (wss)
+// Keep your existing token check on /ws/speak; do not relax auth.
+if (typeof wss !== "undefined"){
+  wss.on("connection", (ws, req)=>{
+    ws.on("message", async (data)=>{
+      let msg;
+      try { msg = JSON.parse(data.toString()); } catch { return; }
+      if (msg.type !== "speak") return;
+
+      // Default to English; front end may pass msg.lang for other languages (fr/es/fil/hi/bo)
+      const lang = (msg.lang || "en").toLowerCase();
+      try {
+        ws.send(JSON.stringify({type:"start", lang}));
+        await streamXTTS(String(msg.text||""), lang, (ev)=> {
+          // Keep packets small; client will jitter-buffer & clamp skew
+          try { ws.send(JSON.stringify(ev)); } catch {}
+        });
+      } catch (e) {
+        try { ws.send(JSON.stringify({type:"error", code:"xtts_failed"})); } catch {}
+      }
+    });
+  });
+}
+// ===== XTTS_NDJSON_ADAPTER END =====
+
+
+
+// ==== ENGLISH_ONLY_FINALIZE SINGLE BLOCK (ESM) ====
+import path from "node:path";
+import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPORTS_DIR = process.env.REPORTS_DIR || "/Volumes/AINAS/PROJECTS/PSW-REPORTS";
+
+// Simple mustache-ish templating
+function hbs(tpl, data){
+  function get(o,p){ return p.split(".").reduce((a,k)=> a?.[k], o); }
+  tpl = tpl.replace(/\{\{#each ([\w\.\[\]]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_m, key, inner)=>{
+    const arr = get(data,key) || []; return arr.map((row,i)=>{
+      return inner.replace(/\{\{@last\}\}/g,String(i===arr.length-1))
+                  .replace(/\{\{([\w\.\[\]]+)\}\}/g,(_m2,k)=>String(get(row,k)??""));
+    }).join("");
+  });
+  return tpl.replace(/\{\{([\w\.\[\]]+)\}\}/g, (_m,k)=> String(get(data,k)??""));
+}
+
+// Local translator shim -> English
+
+// Soft randomized probes (6 languages)
+const PROBES = {
+  en:{ mood:["How’s your mood right now?","Feeling okay today?"], pain:["Any pain 0–10?","Any pain right now?"], nutrition:["Would you like water before meds?","How was your appetite?"] },
+  fr:{ mood:["Comment est votre humeur ?","Ça va aujourd’hui ?"], pain:["Douleur 0–10 ?","Avez-vous mal ?"], nutrition:["Un peu d’eau avant le médicament ?","Comment était l’appétit ?"] },
+  es:{ mood:["¿Cómo está su ánimo?","¿Se siente bien hoy?"], pain:["¿Dolor 0–10?","¿Tiene dolor ahora?"], nutrition:["¿Agua antes del medicamento?","¿Cómo estuvo el apetito?"] },
+  fil:{ mood:["Kumusta ang mood mo?","Ayos lang ba pakiramdam mo?"], pain:["May sakit ba 0–10?","May nararamdaman ka bang sakit?"], nutrition:["Tubig bago gamot?","Kumusta ang gana?"] },
+  hi:{ mood:["आपका मूड कैसा है?","आज कैसा महसूस कर रहे हैं?"], pain:["दर्द 0–10?","क्या अभी दर्द है?"], nutrition:["दवा से पहले पानी लें?","आज भूख कैसी रही?"] },
+  bo:{ mood:["ཁྱེད་ཀྱི་སྙིང་ཚིགས་ག་འདྲ།","དེ་རིང་གང་འདྲ་སྣང་?"], pain:["སྐྱོན 0–10 ནས།","ད་ལྟ་སྐྱོན་ཡོད་དམ།"], nutrition:["སྨན་བཟོ་སྔོན་ཆུ་ཞིག་དགོས་སམ།","ཟས་མང་ཉུང་ག་འདྲ།"] }
+};
+
+// POST /convo/probe
+app.post?.("/convo/probe", async (req,res)=>{
+  try{
+    const { lang="en", needed=[] } = req.body||{};
+    const bank = PROBES[lang] || PROBES.en;
+    const out = needed.map(slot => {
+      const arr = bank[slot] || []; if (!arr.length) return null;
+      return { slot, text: arr[Math.floor(Math.random()*arr.length)] };
+    }).filter(Boolean);
+    res.json({ ok:true, lang, probes: out });
+  }catch(e){ res.status(500).json({ ok:false, error:"probe_failed" }); }
+});
+
+// POST /report/finalize — always English output
+app.post?.("/report/finalize", async (req,res)=>{
+  try{
+    const data = req.body||{}; const lang=(data.language||"en").toLowerCase();
+
+    // Deep-walk and normalize strings to English
+    const walk = async (o)=> {
+      if (o && typeof o==="object" && !Array.isArray(o)){ const c={}; for (const k of Object.keys(o)) c[k]=await walk(o[k]); return c; }
+      if (Array.isArray(o)){ const a=[]; for (const v of o) a.push(await walk(v)); return a; }
+      return typeof o==="string" ? await toEnglish(o, lang) : o;
+    };
+    const report = await walk(data);
+
+    const day = new Date().toISOString().slice(0,10);
+    const dir = path.join(REPORTS_DIR, day, String(report.sessionId||Date.now()));
+    await fs.mkdir(dir, { recursive:true });
+
+    // JSON
+    await fs.writeFile(path.join(dir,"report.json"), JSON.stringify(report,null,2), "utf-8");
+
+    // MD/HTML
+    const mdTpl   = await fs.readFile(path.join(__dirname,"../reporting/templates/report.md"), "utf-8");
+    const htmlTpl = await fs.readFile(path.join(__dirname,"../reporting/templates/report.html"), "utf-8");
+    const md   = hbs(mdTpl, report);
+    const html = hbs(htmlTpl, report);
+    await fs.writeFile(path.join(dir,"report.md"),   md,   "utf-8");
+    await fs.writeFile(path.join(dir,"report.html"), html, "utf-8");
+
+    // PDF via Puppeteer page.pdf — print media + backgrounds + preferCSSPageSize (current best practice)
+    const { spawn } = await import("node:child_process");
+    await new Promise((resolve,reject)=>{
+      const p = spawn(process.execPath, [path.join(__dirname,"../reporting/bin/render_pdf.js"),
+                      path.join(dir,"report.html"), path.join(dir,"report.pdf")], { stdio:"inherit" });
+      p.on("close", code => code===0 ? resolve() : reject(new Error("pdf_failed")));
+    });
+
+    res.json({ ok:true, paths:{ json:path.join(dir,"report.json"), md:path.join(dir,"report.md"),
+                                html:path.join(dir,"report.html"), pdf:path.join(dir,"report.pdf") }});
+  }catch(e){
+    // Return JSON even on failure (no HTML stacks)
+    res.status(500).json({ ok:false, error:String(e && e.message || "finalize_failed") });
+  }
+}
+// ==== ENGLISH_ONLY_FINALIZE SINGLE BLOCK END ====
+import path from "node:path";
+import fs from "node:fs/promises";
+const REPORTS_DIR = process.env.REPORTS_DIR || "/Volumes/AINAS/PROJECTS/PSW-REPORTS";
+function hbs(tpl, data){ function g(o,p){ return p.split(".").reduce((a,k)=> a?.[k],o) } ; tpl=tpl.replace(/\{\{#each ([\w\.\[\]]+)\}\}([\s\S]*?)\{\{\/each\}\}/g,(_,k,inn)=>{ const a=g(data,k)||[]; return a.map((row,i)=> inn.replace(/\{\{@last\}\}/g,String(i===a.length-1)).replace(/\{\{([\w\.\[\]]+)\}\}/g,(_,kk)=> String(g(row,kk)??"")) ).join("") }); return tpl.replace(/\{\{([\w\.\[\]]+)\}\}/g,(_,k)=> String(g(data,k)??"")) }
+const PROBES={en:{mood:["How’s your mood right now?","Feeling okay today?"],pain:["Any pain 0–10?","Any pain right now?"],nutrition:["Would you like water before meds?","How was your appetite?"]},fr:{mood:["Comment est votre humeur ?","Ça va aujourd’hui ?"],pain:["Douleur 0–10 ?","Avez-vous mal ?"],nutrition:["Un peu d’eau avant le médicament ?","Comment était l’appétit ?"]},es:{mood:["¿Cómo está su ánimo?","¿Se siente bien hoy?"],pain:["¿Dolor 0–10?","¿Tiene dolor ahora?"],nutrition:["¿Agua antes del medicamento?","¿Cómo estuvo el apetito?"]},fil:{mood:["Kumusta ang mood mo?","Ayos lang ba pakiramdam mo?"],pain:["May sakit ba 0–10?","May nararamdaman ka bang sakit?"],nutrition:["Tubig bago gamot?","Kumusta ang gana?"]},hi:{mood:["आपका मूड कैसा है?","आज कैसा महसूस कर रहे हैं?"],pain:["दर्द 0–10?","क्या अभी दर्द है?"],nutrition:["दवा से पहले पानी लें?","आज भूख कैसी रही?"]},bo:{mood:["ཁྱེད་ཀྱི་སྙིང་ཚིགས་ག་འདྲ།","དེ་རིང་གང་འདྲ་སྣང་?"],pain:["སྐྱོན 0–10 ནས།","ད་ལྟ་སྐྱོན་ཡོད་དམ།"],nutrition:["སྨན་བཟོ་སྔོན་ཆུ་ཞིག་དགོས་སམ།","ཟས་མང་ཉུང་ག་འདྲ།"]} };
+app.post?.("/convo/probe", async (req,res)=>{ try{ const {lang="en",needed=[]}=req.body||{}; const bank=PROBES[lang]||PROBES.en; const out=needed.map(s=>{const a=bank[s]||[]; if(!a.length) return null; return {slot:s,text:a[Math.floor(Math.random()*a.length)]}}).filter(Boolean); res.json({ok:true,lang,probes:out}) }catch{ res.status(500).json({ok:false,error:"probe_failed"}) } });
+app.post?.("/report/finalize", async (req,res)=>{ try{ const src=(req.body?.language||"en").toLowerCase(); async function walk(o){ if(o&&typeof o==="object"&&!Array.isArray(o)){const c={}; for(const k of Object.keys(o)) c[k]=await walk(o[k]); return c} if(Array.isArray(o)){const a=[]; for(const v of o) a.push(await walk(v)); return a} return typeof o==="string" ? await toEnglish(o,src) : o } const report = await walk(req.body||{}); const day=new Date().toISOString().slice(0,10); const dir=path.join(REPORTS_DIR,day,String(report.sessionId||Date.now())); await fs.mkdir(dir,{recursive:true}); await fs.writeFile(path.join(dir,"report.json"), JSON.stringify(report,null,2), "utf-8"); const mdTpl=await fs.readFile(path.join(process.cwd(),"../reporting/templates/report.md"),"utf-8"); const htmlTpl=await fs.readFile(path.join(process.cwd(),"../reporting/templates/report.html"),"utf-8"); const md=hbs(mdTpl,report); const html=hbs(htmlTpl,report); await fs.writeFile(path.join(dir,"report.md"),md,"utf-8"); await fs.writeFile(path.join(dir,"report.html"),html,"utf-8"); const { spawn } = await import("node:child_process"); await new Promise((resolve,reject)=>{ const p=spawn(process.execPath,[path.join(process.cwd(),"../reporting/bin/render_pdf.js"), path.join(dir,"report.html"), path.join(dir,"report.pdf")],{stdio:"inherit"}); p.on("close",c=> c===0 ? resolve() : reject(new Error("pdf_failed")))}); res.json({ok:true,paths:{json:path.join(dir,"report.json"),md:path.join(dir,"report.md"),html:path.join(dir,"report.html"),pdf:path.join(dir,"report.pdf")}}) }catch(e){ res.status(500).json({ok:false,error:String(e&&e.message||"finalize_failed")}) } });
