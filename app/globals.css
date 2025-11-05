@@ -1,0 +1,1299 @@
+@import "tailwindcss";
+
+/* ============================================
+   iOS 26 LIQUID GLASS DESIGN SYSTEM
+   Companion Plus & Tailored Care Solutions
+   Blue & Gold Color Palette
+   ============================================ */
+
+:root {
+  /* Tailored Care Solutions Brand Colors - Blue Background, Gold Accents */
+  --tcs-blue-primary: #1B365D;      /* Primary blue background */
+  --tcs-blue-dark: #172D53;         /* Darker blue variant - RGB(0.090, 0.175, 0.325) = rgb(23, 45, 83) - exact avatar oval match */
+  --tcs-blue-deep: #172D53;         /* Deep blue (RGB 0.090, 0.175, 0.325) = rgb(23, 45, 83) */
+  --tcs-blue-mid: #2A4A6D;          /* Mid-tone blue */
+  --tcs-blue-light: #4A6FA5;        /* Light blue */
+  --tcs-blue-lighter: #6B8FC7;      /* Lighter blue */
+  
+  --tcs-gold: #c9a063;               /* Primary gold for buttons & accents (from avatar package) */
+  --tcs-light-gold: #d4b078;        /* Light gold (from avatar package secondary) */
+  --tcs-deep-gold: #b89452;          /* Deep gold */
+  --tcs-gold-pale: #F5E8D8;          /* Pale gold */
+  
+  /* Legacy compatibility */
+  --tcs-navy: #1A1F2E;
+  --tcs-midnight: #151A26;
+  --tcs-midnight-soft: #242936;
+  --tcs-champagne: #F5E8D8;
+  --tcs-ivory: #FFF9F1;
+  --tcs-sand: #E8D5C4;
+  
+  /* Liquid Glass Design Tokens */
+  --glass-blur: 20px;
+  --glass-saturate: 180%;
+  --glass-light-bg: rgba(255, 255, 255, 0.15);
+  --glass-dark-bg: rgba(27, 54, 93, 0.7);
+  --glass-blue-bg: rgba(27, 54, 93, 0.6);
+  --glass-gold-bg: rgba(201, 160, 99, 0.85); /* #c9a063 - More opaque for buttons */
+  --glass-gold-bg-light: rgba(212, 176, 120, 0.8); /* #d4b078 - Lighter variant */
+  --glass-border-light: rgba(255, 255, 255, 0.2);
+  --glass-border-blue: rgba(75, 111, 165, 0.3);
+  --glass-border-gold: rgba(201, 160, 99, 0.4); /* #c9a063 */
+  
+  /* iOS HIG Minimum Touch Targets */
+  --touch-target-min: 44px;
+  --spacing-unit: 8px;
+}
+
+html,
+body {
+  min-height: 100%;
+  /* Tailored Care Solutions Brand Background - Exact match to avatar oval */
+  background: #172D53 !important; /* RGB(0.090, 0.175, 0.325) = rgb(23, 45, 83) - exact avatar oval match */
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Premium Custom Animations for PSW Voice Documentation System */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.05); opacity: 0.5; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 0.9; }
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-10px); }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Enhanced Utility Classes */
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-typing-bounce {
+  animation: typing-bounce 1.4s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Premium Button Styles - Tailored Care Solutions Brand */
+.btn-primary {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #1B365D; /* Dark blue text on gold button */
+  transition: all 0.3s;
+  transform: scale(1);
+  background: linear-gradient(135deg, #c9a063, #b89452); /* Gold gradient (from avatar package) */
+  box-shadow: 0 4px 15px rgba(201, 160, 99, 0.4);
+  border: 1px solid rgba(201, 160, 99, 0.5);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #d4b078, #c9a063); /* Lighter gold on hover (from avatar package) */
+  box-shadow: 0 6px 20px rgba(201, 160, 99, 0.6);
+  transform: scale(1.05);
+}
+
+.btn-secondary {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s;
+  transform: scale(1);
+  background: rgba(27, 54, 93, 0.3); /* Semi-transparent blue */
+  color: white;
+  border: 1px solid rgba(75, 111, 165, 0.5);
+  box-shadow: 0 4px 15px rgba(27, 54, 93, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(27, 54, 93, 0.5); /* More opaque blue on hover */
+  box-shadow: 0 6px 20px rgba(27, 54, 93, 0.3);
+  transform: scale(1.05);
+}
+
+/* Enhanced Card Styles */
+.card-premium {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.8);
+  border: 0;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.card-premium:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Progress Bar Styles */
+.progress-bar {
+  height: 0.75rem;
+  background: linear-gradient(135deg, #E2E8F0, #CBD5E1);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: all 0.5s ease-out;
+  background: linear-gradient(135deg, #c9a063, #b89452);
+  box-shadow: 0 0 10px rgba(201, 160, 99, 0.5);
+}
+
+/* Enhanced Input Styles */
+.input-premium {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 2px solid #E2E8F0;
+  transition: all 0.3s;
+  background: linear-gradient(135deg, #FFFFFF, #F8FAFC);
+  outline: none;
+}
+
+.input-premium:focus {
+  border-color: #1B365D;
+  box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1);
+  background: #FFFFFF;
+}
+
+/* Modal Backdrop with Blur */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 40;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Toast Notification Styles */
+.toast-success {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  background: linear-gradient(135deg, #FFFFFF, #F8FAFC);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(201, 160, 99, 0.3);
+  padding: 1rem;
+  border: 2px solid #c9a063;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toast-success::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #c9a063, #b89452);
+  border-radius: 12px 12px 0 0;
+}
+
+/* Enhanced Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #1B365D, #2A4A6D);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #2A4A6D, #4A6FA5);
+}
+
+/* Loading Spinner Enhancement */
+.spinner-premium {
+  width: 2rem;
+  height: 2rem;
+  border: 4px solid #E5E7EB;
+  border-radius: 9999px;
+  border-top-color: #1B365D;
+  border-right-color: #c9a063;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive Design Enhancements */
+@media (max-width: 768px) {
+  .btn-primary, .btn-secondary {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .card-premium {
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .input-premium {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* Accessibility Enhancements */
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe,
+  .animate-pulse-glow,
+  .animate-typing-bounce,
+  .animate-slide-up,
+  .animate-fade-in,
+  .animate-shimmer,
+  .animate-float {
+    animation: none;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .card-premium,
+  .input-premium {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .btn-primary {
+    background: #000000;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+  }
+
+  .btn-secondary {
+    background: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+  }
+
+  .card-premium {
+    background: #FFFFFF;
+    border: 2px solid #000000;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .btn-primary,
+  .btn-secondary,
+  .modal-backdrop,
+  .toast-success {
+    display: none !important;
+  }
+
+  .card-premium {
+    box-shadow: none;
+    border: 1px solid #000000;
+  }
+}
+
+:root {
+  /* Tailored Care Solutions Brand Colors */
+  --primary-blue: #1B365D;
+  --primary-gold: #c9a063;
+  --foreground-rgb: 255, 255, 255; /* White text on blue background */
+  --background-start-rgb: 27, 54, 93; /* Tailored Care Solutions Blue #1B365D */
+  --background-end-rgb: 74, 111, 165; /* Light blue #4A6FA5 */
+  --accent-gold: #c9a063;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 27, 54, 93; /* Tailored Care Solutions Blue */
+    --background-end-rgb: 74, 111, 165; /* Light blue */
+  }
+}
+
+/* Tailored Care Solutions - Blue background override - Exact match to avatar oval */
+body {
+  color: #ffffff !important;
+  background: #162D53 !important; /* RGB(0.090, 0.175, 0.325) - exact match to avatar oval */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   BREATHING AVATAR ANIMATIONS
+   Phase 1, Quarter 1 - October 2025
+   ============================================ */
+
+/* Gentle breathing animation for idle state */
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+/* Pulsing glow for active speaking/listening */
+@keyframes pulse-glow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.9;
+  }
+}
+
+/* Bounce animation for typing indicator dots */
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Utility classes */
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.animate-typing-bounce {
+  animation: typing-bounce 1.4s ease-in-out infinite;
+}
+
+/* ============================================
+   ACCESSIBILITY - FOCUS INDICATORS
+   Phase 1, Quarter 2 - October 2025
+   ============================================ */
+
+/* High contrast focus indicators for keyboard navigation */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(27, 54, 93, 0.2);
+}
+
+/* Focus indicator for custom interactive elements */
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(27, 54, 93, 0.2);
+}
+
+/* Gold variant for primary action buttons */
+button[style*="backgroundColor"]:focus-visible {
+  outline: 2px solid var(--primary-gold);
+  box-shadow: 0 0 0 4px rgba(201, 160, 99, 0.2);
+}
+
+/* ============================================
+   REDUCED MOTION SUPPORT - EXCELLENCE
+   Phase 1, Quarter 4 - October 2025
+   Respects user's system preference for reduced motion
+   Critical for users with vestibular disorders
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Disable all animations */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Replace animations with instant state changes */
+  .animate-breathe,
+  .animate-pulse-glow,
+  .animate-typing-bounce {
+    animation: none;
+  }
+
+  /* Maintain visual feedback without motion */
+  .animate-pulse {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  /* Keep essential transforms but remove motion */
+  button:hover {
+    transform: none;
+  }
+}
+
+/* ============================================
+   PREMIUM MICRO-INTERACTIONS
+   Phase 1, Quarter 4 - October 2025
+   Subtle interactions that create delight
+   ============================================ */
+
+/* Smooth transitions for all interactive elements */
+button,
+a,
+input,
+textarea,
+select {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Premium button hover states */
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Disabled state - clear visual feedback */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.3);
+}
+
+/* Input focus glow effect */
+input:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1);
+}
+
+/* Smooth color transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* Link hover - sophisticated underline animation */
+a {
+  position: relative;
+  text-decoration: none;
+}
+
+a::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: bottom right;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
+}
+
+/* Card elevation on hover */
+.card-hover {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Ripple effect for clicks (pure CSS) */
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* Shimmer loading effect */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Smooth scroll with momentum */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Enhanced selection styling */
+::selection {
+  background-color: var(--primary-blue);
+  color: white;
+}
+
+::-moz-selection {
+  background-color: var(--primary-blue);
+  color: white;
+}
+
+/* ============================================
+   SUCCESS ANIMATIONS - EXCELLENCE
+   Phase 1, Quarter 4 - October 2025
+   Celebrate user achievements
+   ============================================ */
+
+/* Checkmark animation for success states */
+@keyframes checkmark-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Success bounce effect */
+@keyframes success-bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  75% {
+    transform: scale(1.05);
+  }
+}
+
+/* Confetti fall animation (subtle, elegant) */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-100%) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Success glow pulse */
+@keyframes success-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(201, 160, 99, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(201, 160, 99, 0.8);
+  }
+}
+
+/* Toast notification slide in */
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Progress bar fill animation */
+@keyframes progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Utility classes for success states */
+.success-animation {
+  animation: success-bounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.success-glow {
+  animation: success-glow 2s infinite;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: confetti-fall 3s linear forwards;
+}
+
+/* ============================================
+   PROGRESS INDICATORS
+   Phase 1, Quarter 4 - October 2025
+   ============================================ */
+
+.progress-bar {
+  position: relative;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-blue), var(--primary-gold));
+  border-radius: 2px;
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-bar-animated {
+  animation: progress-fill 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Circular progress indicator */
+.circular-progress {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.circular-progress svg {
+  transform: rotate(-90deg);
+}
+
+.circular-progress circle {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.circular-progress .progress-bg {
+  stroke: rgba(0, 0, 0, 0.1);
+}
+
+.circular-progress .progress-fill {
+  stroke: var(--primary-gold);
+  stroke-dasharray: 314;
+  stroke-dashoffset: 314;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ========================================
+   PHASE 2 Q1: PROGRESSIVE DISCLOSURE
+   Collapsible report sections with smooth animations
+   ======================================== */
+
+/* Chevron rotation animation for expand/collapse indicator */
+@keyframes chevron-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+/* Section header hover effect - subtle lift */
+.collapsible-section-header:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Section content smooth height transition */
+.collapsible-section-content {
+  transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 300ms cubic-bezier(0.4, 0, 0.2, 1),
+              padding 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapsible-section-content.expanded {
+  max-height: 2000px;
+  opacity: 1;
+}
+
+.collapsible-section-content.collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* Fade in animation for section preview */
+@keyframes section-preview-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-preview {
+  animation: section-preview-fade 200ms ease-out;
+}
+
+/* Expand/Collapse all button pulse when hovered */
+@keyframes button-pulse-subtle {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+button[aria-label*="Collapse all"],
+button[aria-label*="Expand all"] {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button[aria-label*="Collapse all"]:hover,
+button[aria-label*="Expand all"]:hover {
+  animation: button-pulse-subtle 300ms ease-in-out;
+}
+
+/* Reduced motion support for Phase 2 */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes chevron-rotate {
+    from, to {
+      transform: rotate(0deg);
+    }
+  }
+
+  .collapsible-section-content {
+    transition-duration: 0.01ms;
+  }
+
+  @keyframes section-preview-fade {
+    from, to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes button-pulse-subtle {
+    0%, 100% {
+      transform: scale(1);
+    }
+  }
+}
+
+/* ============================================
+   iOS 26 LIQUID GLASS MATERIAL SYSTEM
+   Primary glass materials for navigation and floating elements
+   ============================================ */
+
+/* Standard Liquid Glass - Blue Theme */
+.liquid-glass {
+  background: var(--glass-blue-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border-blue);
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   iOS 26 LIGHT GLASS - Official Apple Specifications
+   ═══════════════════════════════════════════════════════════════ */
+
+.liquid-glass-light {
+  position: relative;
+  /* Official iOS 26: Background opacity 0.15 for light glass */
+  background: rgba(255, 255, 255, 0.15);
+  
+  /* Official iOS 26: Backdrop filter blur(20px) saturate(180%) */
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  
+  /* Official iOS 26: Border opacity 0.2 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  /* Official iOS 26: Multi-layer shadows */
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.3),
+    0 4px 16px 0 rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12);
+  
+  overflow: hidden;
+  will-change: transform, box-shadow;
+  transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.liquid-glass-light::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.liquid-glass-light:hover {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 12px 40px 0 rgba(0, 0, 0, 0.4),
+    0 6px 20px 0 rgba(0, 0, 0, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 2px 0 0 rgba(255, 255, 255, 0.15),
+    inset -2px 0 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px) scale(1.01);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   iOS 26/macOS 26 LIQUID GLASS - OFFICIAL APPLE SPECIFICATIONS
+   Premium Glass Morphism with Physics-Based Animations
+   ═══════════════════════════════════════════════════════════════ */
+
+.liquid-glass-gold {
+  position: relative;
+  /* Official iOS 26: Background opacity 0.05-0.7 range, standard 0.15 for light glass */
+  background: rgba(255, 255, 255, 0.15);
+  
+  /* Official iOS 26: Backdrop filter - blur(20px) saturate(180%) for buttons */
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  
+  /* Official iOS 26: Border opacity 0.2-0.4 range, standard 0.2 for light borders */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  /* Official iOS 26: Multi-layer depth shadows (outer + inset) */
+  box-shadow: 
+    /* Outer shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4) - Apple standard */
+    0 8px 32px 0 rgba(0, 0, 0, 0.4),
+    /* Additional depth layer for premium feel */
+    0 4px 16px 0 rgba(0, 0, 0, 0.25),
+    /* Inset highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1) - Apple standard */
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    /* Subtle edge highlighting - all sides for glass definition */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12);
+  
+  overflow: hidden;
+  will-change: transform, box-shadow, border-color;
+  transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+/* Top reflection gradient - iOS 26 environmental context adaptation */
+.liquid-glass-gold::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+/* Bottom subtle reflection for depth */
+.liquid-glass-gold::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20%;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.05) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+/* Hover state - Physics-based animation with spring damping */
+.liquid-glass-gold:hover {
+  /* Enhanced border on interaction */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  
+  /* Elevated shadow depth */
+  box-shadow: 
+    0 12px 48px 0 rgba(0, 0, 0, 0.45),
+    0 6px 24px 0 rgba(0, 0, 0, 0.3),
+    0 3px 12px 0 rgba(0, 0, 0, 0.2),
+    /* Brighter top highlight on hover */
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 2px 0 0 rgba(255, 255, 255, 0.15),
+    inset -2px 0 0 rgba(255, 255, 255, 0.15);
+  
+  /* Physics-based lift (spring damping 0.4, 0.0, 0.2, 1) */
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Active/pressed state - Tactile feedback */
+.liquid-glass-gold:active {
+  transform: translateY(0px) scale(0.99);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 4px 16px 0 rgba(0, 0, 0, 0.35),
+    0 2px 8px 0 rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: all 0.15s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+/* Focus state - Accessibility compliance */
+.liquid-glass-gold:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 3px;
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.4),
+    0 0 0 4px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Dark Liquid Glass - For deeper UI layers */
+.liquid-glass-dark {
+  background: var(--glass-dark-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(15, 30, 58, 0.5);
+    box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   iOS 26 LIQUID GLASS CARD - Official Apple Specifications
+   Cards use blur(24px) - higher blur for larger surface areas
+   ═══════════════════════════════════════════════════════════════ */
+
+.liquid-glass-card {
+  position: relative;
+  /* Official iOS 26: Background opacity 0.15 for light glass cards */
+  background: rgba(255, 255, 255, 0.15);
+  
+  /* Official iOS 26: Cards use blur(24px) saturate(180%) */
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  
+  /* Official iOS 26: Border opacity 0.2 for light borders */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  /* Official iOS 26: Border radius 24px for cards */
+  border-radius: 24px;
+  
+  /* Official iOS 26: Multi-layer shadows for depth */
+  box-shadow: 
+    /* Outer shadow: Enhanced for cards (larger surface) */
+    0 12px 40px 0 rgba(0, 0, 0, 0.35),
+    0 6px 20px 0 rgba(0, 0, 0, 0.25),
+    0 2px 8px 0 rgba(0, 0, 0, 0.2),
+    /* Inset highlights: Top, bottom, and sides */
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.15),
+    inset -1px 0 0 rgba(255, 255, 255, 0.15);
+  
+  overflow: hidden;
+  will-change: transform, box-shadow;
+  transition: all 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+/* Top reflection - Environmental context adaptation */
+.liquid-glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: 24px 24px 0 0;
+  z-index: 1;
+}
+
+/* Bottom depth shadow */
+.liquid-glass-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25%;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: 0 0 24px 24px;
+  z-index: 1;
+}
+
+/* Hover state - Physics-based elevation */
+.liquid-glass-card:hover {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 16px 50px 0 rgba(0, 0, 0, 0.4),
+    0 8px 24px 0 rgba(0, 0, 0, 0.3),
+    0 4px 12px 0 rgba(0, 0, 0, 0.25),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 2px 0 0 rgba(255, 255, 255, 0.18),
+    inset -2px 0 0 rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* Dynamic Reflection Effect */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Vibrancy Effect - iOS-style content fill */
+.liquid-glass-vibrant {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  mix-blend-mode: overlay;
+}
+
+/* Legacy compatibility */
+.glass {
+  background: var(--glass-blue-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border-blue);
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.glass-light {
+  background: var(--glass-light-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border-light);
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.glass-gold {
+  background: var(--glass-gold-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border-gold);
+  box-shadow: 
+    0 8px 32px 0 rgba(201, 160, 99, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.animate-gentle-float {
+  animation: gentle-float 3s ease-in-out infinite;
+}
+
+.animate-bounce-gentle {
+  animation: bounce-gentle 2s ease-in-out infinite;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out;
+}
+
+/* ============================================
+   iOS HIG COMPLIANCE - TOUCH TARGETS
+   Minimum 44pt (44px) for all interactive elements
+   ============================================ */
+
+.touch-target {
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.touch-target-sm {
+  min-width: calc(var(--touch-target-min) * 0.9); /* 40px - still accessible */
+  min-height: calc(var(--touch-target-min) * 0.9);
+}
+
+/* Touch feedback for mobile - iOS-style haptic response */
+.touch-feedback {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-feedback:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+/* iOS-style button press animation */
+.button-press {
+  transition: transform 0.1s cubic-bezier(0.3, 0, 0.2, 1),
+              box-shadow 0.1s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.button-press:active {
+  transform: scale(0.98) translateY(1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Safe area for iPhone - iOS notch and home indicator */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-left {
+  padding-left: env(safe-area-inset-left);
+}
+
+.safe-area-right {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* iOS-style spacing units (8pt grid) */
+.space-ios-1 { gap: calc(var(--spacing-unit) * 1); }
+.space-ios-2 { gap: calc(var(--spacing-unit) * 2); }
+.space-ios-3 { gap: calc(var(--spacing-unit) * 3); }
+.space-ios-4 { gap: calc(var(--spacing-unit) * 4); }
